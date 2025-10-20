@@ -1,4 +1,4 @@
-# MAGE-H // methylation-based AI for glioma evaluation via Hilbert curves v2.0
+# MAGE-H (methylation-based AI for glioma evaluation via Hilbert curves v2.0)
 
 Pipeline y notebooks para preprocesamiento de datos de metilación del ADN, y entrenamiento de modelos de clasificación de gliomas usando datos de microarrays Illumina (450K y EPIC).
 
@@ -9,7 +9,7 @@ Pipeline y notebooks para preprocesamiento de datos de metilación del ADN, y en
 - **Traducción CpG → coordenadas genómicas**: usando librerías de anotación
 - **Curvas de Hilbert genómicas** (1 y 3 canales)
 - **Reducción y selección de características** (top 10K CpGs, y posterior selección)
-- **Modelos ML**: Random Forest, XGBoost
+- **Modelos ML**: Random Forest, XGBoost (pendiente.... )
 - **Modelos DL**: EfficientNet, DenseNet, VGG19, ConvNextTiny (transfer learning)
 - **Modelos híbridos**: Combinación de características de metilación y CNNs
 
@@ -18,7 +18,7 @@ Pipeline y notebooks para preprocesamiento de datos de metilación del ADN, y en
 ### 1. Clonar repositorio
 
 ```bash
-git clone https://github.com/ClaraGarciaAcademicProfile/MAGE-H.git
+git clone https://github.com/Epi-Aging-Lab/MAGE-H.git
 cd MAGE-H
 ```
 
@@ -55,7 +55,7 @@ Coloca tus archivos IDAT en `data/raw/`:
 
 ```
 data/raw/
-├── GSM123456_123456789_R01C01_Grn.idat.gz
+├── GSM123456_123456789_R01C01_Grn.idat.gz (dos archivos por muestra)
 ├── GSM123456_123456789_R01C01_Red.idat.gz
 └── ...
 ```
@@ -199,25 +199,6 @@ hilbert:
 ### config/paths.yaml
 
 Rutas relativas al proyecto. No necesitas editarlo.
-
-## Uso Programático
-
-```python
-from src.methylation_pipeline.config_manager import get_config
-
-config = get_config()
-
-# Obtener rutas
-raw_data = config.get_path('data', 'raw')
-beta_values = config.get_path('data', 'beta_values')
-
-# Obtener parámetros
-array_type = config.get_config('preprocessing', 'array_type')
-top_cpgs = config.get_config('feature_reduction', 'top_n_cpgs')
-
-print(f"Procesando {array_type} array")
-print(f"Usando top {top_cpgs} CpGs")
-```
 
 ## Gestión de Dependencias
 
