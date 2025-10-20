@@ -142,12 +142,14 @@ python -c "from src.methylation_pipeline.config_manager import get_config; get_c
 ## Flujo del Pipeline
 
 ```
-IDAT comprimidos → descompresión → normalización → matriz de beta values 
-                                                        ↓
-Coordenadas genómicas ← Traducción CpG ← Archivos individuales
+IDAT (.idat.gz, .idat, etc) → descompresión → generación de csv de muestras → normalización 
+                                                                                   ↓
+                                                                      matriz normalizada de beta values
+                                                                                   ↓
+Traducción de CpG a coordenadas genómicas y validación de variables  ←  creación de archivos individuales
     ↓
-    ├─→ curvas de Hilbert → CNNs
-    └─→ reducción de features → ML clásico
+    ├─→ curvas de Hilbert (1 o 3 canales) → entrenamiento de CNNs
+    └─→ reducción de features → entrenamiento de modelos de ML clásico
 ```
 
 ## Estructura del Proyecto
