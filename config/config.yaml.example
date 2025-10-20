@@ -1,0 +1,40 @@
+# Configuración general del pipeline
+
+# Configuración de preprocesamiento
+preprocessing:
+  array_type: "EPIC"  # "450K" o "EPIC"
+  normalization_method: "quantile"  # quantile, noob, funnorm
+  filter_failed_probes: true
+  detection_p_value: 0.01
+  min_bead_count: 3
+
+# Configuración de sample sheet
+samplesheet:
+  sample_prefix: "Pancreas"  # puede adecuarse según tipo de muestra
+  default_group: "Normal"
+  project: "TCGA"
+
+# Configuración de feature reduction
+feature_reduction:
+  top_n_cpgs: 10000
+  method: "variance"  # variance, dmp, mutual_info
+
+# Configuración de Hilbert curves
+hilbert:
+  level: 9
+  image_size: 600
+  channels: 3  # 1 o 3
+  chromosomes: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22]
+
+# Configuración de modelos
+models:
+  batch_size: 32
+  epochs: 100
+  learning_rate: 0.001
+  early_stopping_patience: 10
+  validation_split: 0.2
+
+# Logging
+logging:
+  level: "INFO"  # DEBUG, INFO, WARNING, ERROR
+  save_logs: true

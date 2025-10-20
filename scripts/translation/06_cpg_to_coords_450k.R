@@ -1,0 +1,107 @@
+# Script 06: Traducción de CpGs a coordenadas genómicas para 450K
+# Convierte archivos individuales de CpGs a coordenadas usando anotación de Illumina
+
+library(IlluminaHumanMethylation450kanno.ilmn12.hg19)
+library(yaml)
+
+cat("\nTraducción CpG a coordenadas (450K)\n")
+
+# cargar configuración
+config_path <- file.path("config", "config.yaml")
+if (!file.exists(config_path)) {
+  config_path <- file.path("config", "config.yaml.example")
+}
+config <- yaml::read_yaml(config_path)
+
+# definir rutas
+base_dir <- getwd()
+input_dir <- file.path(base_dir, "data", "beta_values_per_sample")
+output_dir <- file.path(base_dir, "data", "translated")
+
+cat("\nDirectorio de entrada:", input_dir, "\n")
+cat("Directorio de salida:", output_dir, "\n\n")
+
+# crear directorio de salida
+dir.create(output_dir, showWarnings = FALSE, recursive = TRUE)
+
+# obtener anotación de 450K
+cat("Cargando anotación de 450K\n")
+anno <- getAnnotation(IlluminaHumanMethylation450kanno.ilmn12.hg19)
+
+# crear diccionario de traducción
+translation_dict <- data.frame(
+  cpg = rownames(anno),
+  chr = anno$chr,
+  start = anno$pos,
+  end = anno$pos,
+  stringsAsFactors = FALSE
+)
+
+# filtrar solo cromosomas autosómicos
+valid_chr <- paste0("chr", c(1:22))
+translation_dict <- translation_dict[translation_dict$chr %in% valid_chr, ]
+
+cat("CpGs en diccionario:", nrow(translation_dict), "\n\n")
+
+# procesar archivos
+input_files <- list.files(input_dir, pattern = "\\.txt$", full.names = TRUE)
+
+if (length(input_files) == 0) {
+  stop("Error: No se encontraron archivos .txt en ", input_dir)
+}
+
+cat("Archivos a procesar:", length(input_files), "\n\n")
+
+process_file <- function(input_file, translation_dict, output_dir) {
+  file_name <- basename(input_file)
+  cat("Procesando:", file_name, "\n")
+  
+  # leer datos
+  data <- read.table(input_file, header = TRUE, stringsAsFactors = FALSE)
+  
+  if (nrow(data) == 0) {
+    cat("  Warning: Archivo vacío, saltando\n")
+    return(NULL)
+  }
+  
+  # hacer merge con coordenadas
+  merged <- merge(translation_dict, data, by.x = "cpg", by.y = "cpg", all.y = FALSE)
+  
+  if (nrow(merged) == 0) {
+    cat("  Warning: No se encontraron coordenadas, saltando\n")
+    return(NULL)
+  }
+  
+  # ordenar por cromosoma y posición
+  merged <- merged[order(as.numeric(gsub("chr", "", merged$chr)), merged$start), ]
+  
+  # preparar salida
+  output_data <- data.frame(
+    chr = merged$chr,
+    start = merged$start,
+    end = merged$end,
+    id = merged$cpg,
+    type = merged$beta_value,
+    stringsAsFactors = FALSE
+  )
+  
+  # guardar
+  output_file <- file.path(output_dir, file_name)
+  write.table(output_data, file = output_file, sep = "\t", 
+              quote = FALSE, row.names = FALSE, col.names = TRUE)
+  
+  cat("  Traducido:", nrow(output_data), "CpGs\n")
+  return(nrow(output_data))
+}
+
+# procesar todos los archivos
+total_processed <- 0
+for (file in input_files) {
+  result <- process_file(file, translation_dict, output_dir)
+  if (!is.null(result)) {
+    total_processed <- total_processed + 1
+  }
+}
+
+cat("\nArchivos procesados:", total_processed, "\n")
+cat("Ubicación:", output_dir, "\n\n")

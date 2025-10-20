@@ -1,0 +1,89 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Virtual environments
+venv/
+env/
+ENV/
+env.bak/
+venv.bak/
+
+# Jupyter Notebook
+.ipynb_checkpoints
+*.ipynb_checkpoints/
+
+# R
+.Rproj.user
+.Rhistory
+.RData
+.Ruserdata
+*.Rproj
+renv/library/
+renv/local/
+renv/staging/
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Data directories (archivos grandes)
+data/raw/*
+data/processed/*
+data/beta_values/*
+data/beta_values_per_sample/*
+data/translated/*
+data/hilbert_curves/*
+data/reduced_features/*
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+!data/beta_values/.gitkeep
+!data/beta_values_per_sample/.gitkeep
+!data/translated/.gitkeep
+!data/hilbert_curves/.gitkeep
+!data/reduced_features/.gitkeep
+
+# Modelos entrenados
+models/trained/*
+!models/trained/.gitkeep
+
+# Logs
+logs/*
+!logs/.gitkeep
+*.log
+
+# Archivos de configuración con información sensible
+config/config.yaml
+config/paths.yaml
+
+# Archivos temporales
+*.tmp
+*.temp
+temp/
+tmp/

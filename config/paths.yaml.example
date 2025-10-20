@@ -1,0 +1,18 @@
+# Rutas relativas al directorio raíz del proyecto
+data:
+  raw: "data/raw"
+  processed: "data/processed"
+  beta_values: "data/beta_values"
+  beta_values_per_sample: "data/beta_values_per_sample"
+  translated: "data/translated"
+  hilbert_curves: "data/hilbert_curves"
+  reduced_features: "data/reduced_features"
+
+models:
+  trained: "models/trained"
+  configs: "models/configs"
+
+# Rutas externas (opcional, para datasets muy grandes)
+external:
+  idat_source: null  # Ejemplo: "/mnt/storage/methylation_data"
+  backup: null       # Ejemplo: "/mnt/backup"

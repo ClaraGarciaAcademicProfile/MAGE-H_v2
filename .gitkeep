@@ -1,0 +1,8 @@
+touch data/raw/.gitkeep
+touch data/processed/.gitkeep
+touch data/beta_values/.gitkeep
+touch data/beta_values_per_sample/.gitkeep
+touch data/translated/.gitkeep
+touch data/hilbert_curves/.gitkeep
+touch data/reduced_features/.gitkeep
+touch models/trained/.gitkeep

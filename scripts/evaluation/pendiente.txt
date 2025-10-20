@@ -1,0 +1,1 @@
+pendiente script para testear todos los modelos en el entorno hermético
