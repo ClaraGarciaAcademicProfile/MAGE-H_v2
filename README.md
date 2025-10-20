@@ -1,5 +1,14 @@
 # MAGE-H (methylation-based AI for glioma evaluation via Hilbert curves v2.0)
 
+![Version](https://img.shields.io/badge/version-2.0-blue)
+![R](https://img.shields.io/badge/R-4.3.1+-276DC3?logo=r)
+![Python](https://img.shields.io/badge/Python-3.12%2B-3776AB?logo=python)
+![TensorFlow](https://img.shields.io/badge/TensorFlow-2.15%2F2.16-FF6F00?logo=tensorflow)
+![PyTorch](https://img.shields.io/badge/PyTorch-2.8.0-EE4C2C?logo=pytorch)
+![CUDA](https://img.shields.io/badge/CUDA-12.6-76B900?logo=nvidia)
+![License](https://img.shields.io/badge/license-MIT-green)
+![Status](https://img.shields.io/badge/status-active-success)
+
 Pipeline y notebooks para preprocesamiento de datos de metilación del ADN, y entrenamiento de modelos de clasificación de gliomas usando datos de microarrays Illumina (450K y EPIC).
 
 ## Proceso
