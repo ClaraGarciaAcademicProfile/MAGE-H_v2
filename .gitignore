@@ -69,10 +69,6 @@ data/reduced_features/*
 !data/hilbert_curves/.gitkeep
 !data/reduced_features/.gitkeep
 
-# Modelos entrenados
-models/trained/*
-!models/trained/.gitkeep
-
 # Logs
 logs/*
 !logs/.gitkeep
