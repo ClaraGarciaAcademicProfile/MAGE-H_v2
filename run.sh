@@ -36,7 +36,71 @@ case "$1" in
         fi
         echo "Instalación completada"
         ;;
+
+    all-epic)
+        echo "Pipeline EPIC"
     
+        python scripts/preprocessing/01_decompress.py
+        python scripts/preprocessing/02_create_samplesheet.py
+    
+        Rscript scripts/preprocessing/04_minfi_epic.R
+    
+        until [ -f "data/beta_values/beta_matrix_epic.txt" ]; do
+            sleep 1
+        done
+        sleep 2
+    
+        python scripts/preprocessing/05_split_matrix.py
+    
+        until [ -n "$(ls data/beta_values_per_sample/*.txt 2>/dev/null)" ]; do
+            sleep 1
+        done
+        sleep 2
+    
+        Rscript scripts/translation/07_cpg_to_coords_epic.R
+    
+        until [ -n "$(ls data/translated/*.txt 2>/dev/null)" ]; do
+            sleep 1
+        done
+        sleep 2
+    
+        Rscript scripts/feature_engineering/09_hilbert_3channel.R
+    
+        echo "Pipeline EPIC completado"
+        ;;
+
+    all-450k)
+        echo "Pipeline 450K"
+    
+        python scripts/preprocessing/01_decompress.py
+        python scripts/preprocessing/02_create_samplesheet.py
+    
+        Rscript scripts/preprocessing/03_minfi_450k.R
+    
+        until [ -f "data/beta_values/beta_matrix_450k.txt" ]; do
+            sleep 1
+        done
+        sleep 2
+    
+        python scripts/preprocessing/05_split_matrix.py
+    
+        until [ -n "$(ls data/beta_values_per_sample/*.txt 2>/dev/null)" ]; do
+            sleep 1
+        done
+        sleep 2
+    
+        Rscript scripts/translation/06_cpg_to_coords_450k.R
+    
+        until [ -n "$(ls data/translated/*.txt 2>/dev/null)" ]; do
+            sleep 1
+        done
+        sleep 2
+    
+        Rscript scripts/feature_engineering/09_hilbert_3channel.R
+    
+        echo "Pipeline 450K completado"
+        ;;
+
     preprocess)
         echo "Ejecutando preprocesamiento..."
         python scripts/preprocessing/01_decompress.py
@@ -74,8 +138,6 @@ case "$1" in
         ;;
     
     hilbert)
-        echo "Generando curvas de Hilbert (1 canal)..."
-        Rscript scripts/feature_engineering/08_hilbert_1channel.R
         echo "Generando curvas de Hilbert (3 canales)..."
         Rscript scripts/feature_engineering/09_hilbert_3channel.R
         echo "Curvas de Hilbert generadas"

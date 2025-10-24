@@ -22,96 +22,128 @@ Pipeline y notebooks para preprocesamiento de datos de metilación del ADN, y en
 - **Modelos DL**: EfficientNet, DenseNet, VGG19, ConvNextTiny (transfer learning)
 - **Modelos híbridos**: Combinación de características de metilación y CNNs
 
-## Inicio Rápido
+## Requisitos del Sistema
+
+**Recomendados:**
+- 16GB RAM
+- 4 CPU cores (al normalizar, es recomendable)
+- 20GB espacio en disco
+
+**Mínimos:**
+- 8GB RAM
+- 2 CPU cores
+- 10GB espacio en disco
+
+**Nota:** Si tu máquina no cumple los requisitos recomendados, ajusta los límites en `docker-compose.yml`.
+
+## Inicio rápido con docker
+
+### Prerrequisitos
+
+- Docker instalado y corriendo (docker desktop)
 
 ### 1. Clonar repositorio
-
 ```bash
 git clone https://github.com/Epi-Aging-Lab/MAGE-H.git
 cd MAGE-H
 ```
 
-### 2. Instalar dependencias
-
-```bash
-./run.sh install
-```
-
-Esto instalará:
-- Paquetes de Python (desde `requirements.txt`)
-- Paquetes de R (usando `renv` desde `renv.lock`)
-
-### 3. Configurar estructura
-
-```bash
-./run.sh setup
-```
-
-Esto crea automáticamente:
-- Estructura de directorios
-- Archivos de configuración (si no existen)
-
-### 4. Configurar proyecto (opcional)
-
-```bash
-# Solo si necesitas cambiar configuración por defecto, o ir directamente al archivo para modificar
-nano config/config.yaml
-```
-
-### 5. Colocar datos
+### 2. Colocar datos
 
 Coloca tus archivos IDAT en `data/raw/`:
-
 ```
 data/raw/
-├── GSM123456_123456789_R01C01_Grn.idat.gz (dos archivos por muestra)
+├── GSM123456_123456789_R01C01_Grn.idat.gz
 ├── GSM123456_123456789_R01C01_Red.idat.gz
 └── ...
 ```
 
-### 6. Ejecutar pipeline
-
+### 3. Ejecutar con quickstart
 ```bash
-# Preprocesamiento inicial
-./run.sh preprocess # (o ejecutar el script directamente "python scripts/preprocessing/01_decompress.py")
-# posteriormente, python scripts/preprocessing/02_create_samplesheet.py
+chmod +x quickstart.sh
+./quickstart.sh
+```
 
-# Normalización (elegir según tu array)
-./run.sh preprocess-epic    # Para EPIC 
-# o ejecutar Rscript scripts/preprocessing/04_minfi_epic.R
+El script:
+- Verifica Docker
+- Construye/descarga la imagen (ya existe, mageh:v2.0)
+- Inicia el contenedor
+- Te pregunta si ejecutar el pipeline automáticamente
 
-./run.sh preprocess-450k    # Para 450K
-# o ejecutar Rscript scripts/preprocessing/03_minfi_450k.R
+### 4. Opciones de ejecución
 
-# Traducir CpGs a coordenadas
-./run.sh translate-epic     # Para EPIC
-# o Rscript scripts/translation/07_cpg_to_coords_epic.R
+**Opción A: Pipeline completo automático**
+```bash
+docker exec -it mageh_pipeline bash -c "./run.sh all-epic"    # Para EPIC
+docker exec -it mageh_pipeline bash -c "./run.sh all-450k"    # Para 450K
+```
 
-./run.sh translate-450k     # Para 450K
-# o Rscript scripts/translation/06_cpg_to_coords_450k.R
+**Opción B: Acceso interactivo**
+```bash
+docker exec -it mageh_pipeline bash
+# Dentro del contenedor:
+./run.sh help           # Ver comandos
+./run.sh preprocess     # Ejecutar paso por paso
+```
 
-# Generar curvas de Hilbert (para CNNs)
-./run.sh hilbert
-# o Rscript scripts/feature_engineering/08_hilbert_1channel.R (curvas 1 canal)
-# o Rscript scripts/feature_engineering/09_hilbert_3channel.R (curvas 3 canales)
+**Opción C: Pasos individuales desde fuera**
+```bash
+docker exec -it mageh_pipeline bash -c "./run.sh preprocess"
+docker exec -it mageh_pipeline bash -c "./run.sh hilbert"
+```
 
-# Reducir características (para ML clásico)
-./run.sh dmp        # Primero análisis DMP, Rscript scripts/feature_engineering/11_dmp_analysis.R 
-./run.sh reduce     # Luego reducción, python scripts/feature_engineering/10_reduce_features.py
+### Detener contenedor
+```bash
+docker-compose down
+```
 
-# Entrenar modelos
-jupyter notebook    # Abrir notebooks/
+## Configuración Avanzada de Docker
+
+### Ajustar recursos del contenedor
+
+Editar `docker-compose.yml` según recursos disponibles:
+```yaml
+deploy:
+  resources:
+    limits:
+      memory: 16G      # Ajustar: 6G (8GB RAM), 12-14G (16GB RAM), 24G+ (32GB+ RAM)
+      cpus: "4"        # Ajustar según cores disponibles
+    reservations:
+      memory: 4G
+```
+
+Después de modificar:
+```bash
+docker-compose down
+docker-compose up -d
+```
+## Instalación Local (Sin docker)
+
+### Con pip
+```bash
+python -m venv venv
+source venv/bin/activate  # Windows: venv\Scripts\activate
+pip install -r requirements.txt
+Rscript scripts/setup/install_r_packages.R
+```
+
+### Crear estructura
+```bash
+bash scripts/setup/init_structure.sh
+# o
+python -c "from src.methylation_pipeline.config_manager import get_config; get_config().ensure_dirs()"
 ```
 
 ## Comandos Disponibles
-
 ```bash
 ./run.sh help               # ver todos los comandos
 ./run.sh setup              # crear estructura de directorios
 ./run.sh install            # instalar dependencias
+./run.sh all-epic           # pipeline completo EPIC
+./run.sh all-450k           # pipeline completo 450K
 ./run.sh preprocess         # descomprimir y crear samplesheet
 ./run.sh preprocess-450k    # normalización 450K completa
-./run.sh preprocess-epic    # mormalización EPIC completa
+./run.sh preprocess-epic    # normalización EPIC completa
 ./run.sh translate-450k     # traducir CpGs 450K
 ./run.sh translate-epic     # traducir CpGs EPIC
 ./run.sh hilbert            # generar curvas de Hilbert
@@ -121,51 +153,28 @@ jupyter notebook    # Abrir notebooks/
 ./run.sh clean-data         # limpiar datos (PELIGROSO)
 ```
 
-## Instalación Manual (si no usas run.sh)
-
-### Con conda
-
-```bash
-conda env create -f environment.yml
-conda activate methylation-env
-Rscript scripts/setup/install_r_packages.R
-```
-
-### Con pip
-
-```bash
-python -m venv venv
-source venv/bin/activate  # Windows: venv\Scripts\activate
-pip install -r requirements.txt
-Rscript scripts/setup/install_r_packages.R
-```
-
-### Crear estructura
-
-```bash
-bash scripts/setup/init_structure.sh
-# o
-python -c "from src.methylation_pipeline.config_manager import get_config; get_config().ensure_dirs()"
-```
-
 ## Flujo del Pipeline
-
 ```
-IDAT (.idat.gz, .idat, etc) → descompresión → generación de csv de muestras → normalización 
-                                                                                   ↓
-                                                                      matriz normalizada de beta values
-                                                                                   ↓
-Traducción de CpG a coordenadas genómicas y validación de variables  ←  creación de archivos individuales
+[Archivo o producto del pipeline]
+* Acción del pipeline
+
+[ IDAT (.idat.gz, .idat, etc) ] → * descompresión → [ generación de csv de muestras]  → * normalización 
+                                                                                              ↓
+                                                                             [ matriz normalizada de beta values ]
+                                                                                              ↓
+* Traducción de CpG a coordenadas genómicas de cada archivo individual   ←     * división a archivos individuales
     ↓
-    ├─→ curvas de Hilbert (1 o 3 canales) → entrenamiento de CNNs
-    └─→ reducción de features → entrenamiento de modelos de ML clásico
+    ├─→ [ curvas de Hilbert (1 o 3 canales) ] → * entrenamiento de CNNs
+    └─→ *reducción de features → [ csv ] →  * entrenamiento de modelos de ML clásico
 ```
 
 ## Estructura del Proyecto
-
 ```
 methylation-glioma-classifier/
 ├── run.sh                  # script principal de ejecución
+├── quickstart.sh           # inicio rápido con Docker
+├── docker-compose.yml      # configuración Docker
+├── Dockerfile              # imagen Docker
 ├── config/
 │   ├── config.yaml        # parámetros del pipeline
 │   └── paths.yaml         # rutas (auto-generadas)
@@ -187,7 +196,6 @@ methylation-glioma-classifier/
 ## Configuración
 
 ### config/config.yaml
-
 ```yaml
 preprocessing:
   array_type: "EPIC"          # "450K" o "EPIC"
@@ -211,32 +219,6 @@ hilbert:
 
 Rutas relativas al proyecto. No necesitas editarlo.
 
-## Gestión de Dependencias
-
-### Python
-
-```bash
-# Actualizar requirements.txt con versiones actuales
-pip freeze > requirements.txt
-
-# Usar pipreqs (solo imports usados)
-pip install pipreqs
-pipreqs . --force
-```
-
-### R (renv)
-
-```bash
-# Ver estado
-Rscript -e "renv::status()"
-
-# Actualizar snapshot
-Rscript -e "renv::snapshot()"
-
-# Restaurar desde snapshot
-Rscript -e "renv::restore()"
-```
-
 ## Notebooks Disponibles
 
 - `01_EfficientNetB0_PyTorch_1ch_3cls.ipynb` - EfficientNet, hoja de entrenamiento de curvas de 1 canal, muestras de tejido cerebral, 3 categorías (GBM/LGG/NORMAL)
@@ -252,17 +234,26 @@ Rscript -e "renv::restore()"
 
 ## Solución de Problemas
 
+### Docker
 ```bash
-# Si falla instalación de R
-Rscript -e "renv::restore(rebuild = TRUE)"
+# Ver logs del contenedor
+docker logs mageh_pipeline
 
+# Reiniciar contenedor
+docker-compose down
+docker-compose up -d
+
+```
+
+### Local
+```bash
 # Si no encuentra config.yaml
 ./run.sh setup
 
 # Limpiar temporales
 ./run.sh clean
 
-# Ver ayuda completa (posibles scripts a ejecutar, y su orden)
+# Ver ayuda completa
 ./run.sh help
 ```
 

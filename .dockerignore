@@ -1,0 +1,33 @@
+# Archivos pesados de datos
+data/raw/*.idat
+data/raw/*.gz
+data/processed/*.idat
+data/beta_values/*.csv
+data/hilbert_curves/**/*.jpg
+data/hilbert_curves/**/*.png
+
+# Archivos de sistema
+.git
+.gitignore
+**/__pycache__
+**/*.pyc
+**/.DS_Store
+**/Thumbs.db
+
+# Archivos de entorno local
+.env
+.venv
+venv/
+env/
+
+# Logs
+logs/*.log
+
+# Archivos de R temporales
+.Rhistory
+.RData
+.Rproj.user
+
+# Archivos de renv
+renv/library/
+renv/staging/
