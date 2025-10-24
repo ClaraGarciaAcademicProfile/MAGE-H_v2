@@ -57,6 +57,7 @@ def split_beta_matrix(input_file, output_dir):
             columns = [col.replace('"', '').strip() for col in line.strip().split('\t')]
             
             if line_num == 1:
+                columns.insert(0, "CpG")
                 headers = [clean_filename(h) for h in columns[1:]]
                 
                 for header in headers:
@@ -77,9 +78,13 @@ def split_beta_matrix(input_file, output_dir):
             if not is_valid_cpg(cpg_id):
                 continue
             
-            for i, value in enumerate(columns[1:]):
+            beta_values = columns[1:]
+            
+            for i in range(len(beta_values)):
                 if i >= len(output_streams):
                     break
+                
+                value = beta_values[i]
                 
                 if not is_valid_beta(value):
                     continue
@@ -95,7 +100,6 @@ def split_beta_matrix(input_file, output_dir):
         stream.close()
     
     return len(output_files)
-
 
 def main():
     print("\nSeparación de matriz beta en archivos individuales")
