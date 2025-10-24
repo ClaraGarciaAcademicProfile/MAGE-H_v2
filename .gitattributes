@@ -1,7 +1,7 @@
 # LF para scripts shell
 *.sh text eol=lf
 
-# YAML con LF
+# YAML con LF, docker-compose.yml
 *.yml text eol=lf
 *.yaml text eol=lf
 
