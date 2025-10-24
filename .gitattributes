@@ -1,9 +1,7 @@
-# 1. Crear el archivo .gitattributes
-cat > .gitattributes << 'EOF'
-# Asegurar LF para scripts shell
+# LF para scripts shell
 *.sh text eol=lf
 
-# YAML con LF para consistencia
+# YAML con LF
 *.yml text eol=lf
 *.yaml text eol=lf
 
