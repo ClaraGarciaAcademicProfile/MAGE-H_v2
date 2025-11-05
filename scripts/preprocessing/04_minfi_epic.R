@@ -25,9 +25,12 @@ library(maxprobes)
 library(illuminaio)
 library(yaml)
 
+library(BiocParallel)
+register(SerialParam())
+
 cat("\nNormalización de data de EPIC\n")
 
-#cargar configuración
+# cargar configuración
 config_path <- file.path("config", "config.yaml")
 if (!file.exists(config_path)) {
   config_path <- file.path("config", "config.yaml.example")
@@ -107,9 +110,9 @@ targets <- targets[keep, ]
 detP <- detP[, keep]
 dim(detP)
 
-# normalizar los datos con preprocessQuantile
-cat("Normalizando con preprocessQuantile\n")
-mSetSq <- preprocessQuantile(rgSet)
+# normalizar los datos con preprocessFunnorm
+cat("Normalizando con preprocessFunnorm\n")
+mSetSq <- preprocessFunnorm(rgSet)
 
 # verificar que es GenomicRatioSet
 cat("Clase del objeto normalizado:", class(mSetSq), "\n")
@@ -167,4 +170,3 @@ saveRDS(processed_data, file = output_rds)
 
 cat("Datos procesados guardados en:", output_rds, "\n")
 cat(" (Opcional) ejecutar el script de análisis DMP después\n")
-

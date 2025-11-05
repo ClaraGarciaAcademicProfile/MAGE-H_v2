@@ -2,17 +2,20 @@ services:
   mageh:
     image: claravgarcia/mageh:v2.0
     container_name: mageh_pipeline
+    security_opt:
+      - seccomp=unconfined
+      - label=disable
     volumes:
-      - ./data:/workspace/data
-      - ./models:/workspace/models
-      - ./logs:/workspace/logs
-      - ./notebooks:/workspace/notebooks
-      - ./scripts:/workspace/scripts
-      - ./run.sh:/workspace/run.sh
+      - ./data:/workspace/data:Z
+      - ./models:/workspace/models:Z
+      - ./logs:/workspace/logs:Z
+      - ./notebooks:/workspace/notebooks:Z
+      - ./scripts:/workspace/scripts:Z
+      - ./run.sh:/workspace/run.sh:Z
     working_dir: /workspace
     stdin_open: true
     tty: true
-    shm_size: "2gb"
+    shm_size: "16gb"
     deploy:
       resources:
         limits:
@@ -25,8 +28,11 @@ services:
         soft: 65536
         hard: 65536
       nproc:
-        soft: 4096
-        hard: 8192
+        soft: 65536
+        hard: 131072
+      memlock:
+        soft: -1
+        hard: -1
     environment:
       - PYTHONUNBUFFERED=1
       - R_LIBS_USER=/usr/local/lib/R/site-library

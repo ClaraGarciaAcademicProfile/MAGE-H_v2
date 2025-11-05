@@ -64,26 +64,27 @@ process_file <- function(input_file, translation_dict, output_dir) {
     return(NULL)
   }
 
-  # hacer merge con coordenadas
-  merged <- merge(translation_dict, data, by.x = "cpg", by.y = "cpg", all.y = FALSE)
+  idx <- match(data$cpg, translation_dict$cpg)
+  valid_idx <- !is.na(idx)
 
-  if (nrow(merged) == 0) {
+  if (sum(valid_idx) == 0) {
     cat("  Warning: No se encontraron coordenadas, saltando\n")
     return(NULL)
   }
 
-  # ordenar por cromosoma y posición
-  merged <- merged[order(as.numeric(gsub("chr", "", merged$chr)), merged$start), ]
-
-  # preparar salida
+  matched_rows <- translation_dict[idx[valid_idx], ]
   output_data <- data.frame(
-    chr = merged$chr,
-    start = merged$start,
-    end = merged$end,
-    id = merged$cpg,
-    type = merged$beta_value,
+    chr = matched_rows$chr,
+    start = matched_rows$start,
+    end = matched_rows$end,
+    id = matched_rows$cpg,
+    type = data$beta_value[valid_idx],
     stringsAsFactors = FALSE
   )
+
+  # ordenar por cromosoma y posición
+  chr_num <- as.numeric(gsub("chr", "", output_data$chr))
+  output_data <- output_data[order(chr_num, output_data$start), ]
 
   # guardar
   output_file <- file.path(output_dir, file_name)
@@ -95,7 +96,6 @@ process_file <- function(input_file, translation_dict, output_dir) {
   cat("  Traducido:", nrow(output_data), "CpGs\n")
   return(nrow(output_data))
 }
-
 # procesar todos los archivos
 total_processed <- 0
 for (file in input_files) {
