@@ -1,0 +1,4 @@
+sample_id,dataset_accession,platform,class_label,patient_id,split,notes
+GSMxxxxxxx,GSE00000,450K,GBM,patient_001,train,
+GSMyyyyyyy,GSE11111,450K,LGG,patient_002,val,
+GSMzzzzzzz,GSE22222,450K,Normal,patient_003,test,external test set

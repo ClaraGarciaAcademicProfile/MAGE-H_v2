@@ -38,3 +38,7 @@ models:
 logging:
   level: "INFO"  # DEBUG, INFO, WARNING, ERROR
   save_logs: true
+
+# Reproducibilidad (los notebooks deben leer esta semilla en lugar de fijarla en el código)
+reproducibility:
+  random_seed: 42

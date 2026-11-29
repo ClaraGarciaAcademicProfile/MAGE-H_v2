@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "MAGE-H v2.0: Methylation-based AI for Glioma Evaluation via Hilbert curves"
+version: "2.0.0"
+type: software
+license: MIT
+repository-code: "https://github.com/ClaraGarciaAcademicProfile/MAGE-H_v2"
+abstract: "A containerized pipeline that preprocesses Illumina 450K/EPIC DNA methylation arrays, encodes samples as Hilbert-curve images, and provides notebooks to train and compare convolutional neural networks and classical classifiers for glioma."
+keywords:
+  - DNA methylation
+  - Hilbert curve
+  - deep learning
+  - glioma
+  - reproducibility
+authors:
+  - family-names: "García Chávez"
+    given-names: "Clara Victoria"
+    orcid: "https://orcid.org/0009-0001-8030-0753"
+    affiliation: "Instituto de Biotecnología, Universidad Nacional Autónoma de México"
+# Add co-authors here ONLY after they agree, for example:
+#  - family-names: "Valle García"
+#    given-names: "David"
+#    affiliation: "CINVESTAV-IPN"
+#  - family-names: "Zurita Ortega"
+#    given-names: "Mario Enrique"
+#    affiliation: "Instituto de Biotecnología, UNAM"
